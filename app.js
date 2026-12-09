@@ -1,51 +1,48 @@
-// je dois me localiser :
-// si vous n'avez pas acces a votre geoloc
-//let latitude = 45.4275
-//let longitude = 4.4165
+let datetime = document.querySelector(".datetime")
+// Je demande à ma machine la date du jour et l'heure
+let D = new Date()
+let date = D.toLocaleDateString()
+let heure = D.toLocaleTimeString()
+
+datetime.innerHTML = `<h2>${date}</h2>
+                <h3>${heure}</h3>`
 
 
-navigator.geolocation.getCurrentPosition((coord)=>{
-    console.log(coord)
-    let latitude = coord.coords.latitude
-    let longitude = coord.coords.longitude
 
-    let url =`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min&current=temperature_2m,weather_code`
 
-    fetch(url)
-    .then(rep=>{
-        return rep.json()
-    })
-    .then(data=>{
-        console.log(data)
-        // Afficher le temps du jour
-        afficheTempsDuJour(data.current.weather_code, data.current.temperature_2m)
+// On va aller intérroger l'api :
+let url ="https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&daily=weather_code,temperature_2m_max,temperature_2m_min&current=temperature_2m,weather_code"
 
-        // changer l'arriere plan
-        arrierePlanBody(data.current.weather_code)
-
-        // on affiche le temps des jours suivants : 
-        afficheLesAutreJours(data.daily)
-    })
+fetch(url)
+.then(rep=>{return rep.json()})
+.then(data=>{
+    console.log(data)
+    afficheToday(data.current)
 })
 
-//ROle: affiche le temps et la temperature du jour
-// dans la div qui a la classe CSS current : 
-// parametres: code , temperature
+// Role : affiche le temps qu'il fait aujourd'hui
+// Paramètre : un objet, current, les infos du temps qu'il fait actuellement
 // retour : rien
+function afficheToday(current){
+// Je récupère la div qui a la classe css current
+let div = document.querySelector(".current")
+// Je construis mon petit bout de template
+let template = `  <div class="picto-weather picto-${weatherAnalysis(current.weather_code)}"></div>
+                <p class="tmax">${current.temperature_2m}°C</p>
+                `
+    
+// J'injecte le template dans la div
+div.innerHTML = template
 
-function afficheTempsDuJour(code, temperature){
-    document.querySelector(".current").innerHTML = `
-    <div class="picto-weather picto-${transformerCodeEnMot(code)}"></div>
-    <p class="tmax">${temperature}°C</p>
-                
-    `
 }
 
-// ROle: transformer le code recu de l'api en un mot 
-// parametre :le code 
-// return : le mot !
-function transformerCodeEnMot(code){
-    	if(code == 0){
+// Role : transforme un code de temps en mot
+// Paramètre : le code numérique
+// Retour : le mot correspondant
+
+function weatherAnalysis(code){
+	
+	if(code == 0){
 		// clear sky
 		return "sun"
 	}else if(code >=1 && code < 45 ){
@@ -66,34 +63,4 @@ function transformerCodeEnMot(code){
 	}else{
 		return "coucou"
 	}
-}
-
-// Role : de donner au body la bonne classe css pour afficher l'arriere plan
-// parametre: code
-// retour rien 
-function arrierePlanBody(code){
-    let nomDeClasse = "bg-weather-"+ transformerCodeEnMot(code)
-    document.querySelector("body").classList.add(nomDeClasse)
-}
-
-
-// role de construire les petites cartes pour le temps des jours suivant et les afficher dans le document dans la div qui a la classe carousel-daily-container
-//  parmetre : meteoDesJour , un objet 
-// retour non
-function afficheLesAutreJours(meteoDesJour){
-    let template =""
-    for(let i=1; i<7;i++){
-
-        // je fabrique le picto
-        let picto = transformerCodeEnMot(meteoDesJour.weather_code[i])
-        // j'utilise i pour me ballader dans les tableaux
-        template+= ` <div class="dayly-weather">
-                    <h4>${meteoDesJour.time[i]}</h4>
-                    <div class="minipicto minipicto-${picto}"></div>
-                    <h3 class="tmax">${meteoDesJour.temperature_2m_max[i]}°C</h3>
-                    <h3 class="tmin">${meteoDesJour.temperature_2m_min[i]}°C</h3>  
-                </div>`
-    }
-
-    document.querySelector(".carousel-daily-container").innerHTML = template
 }
