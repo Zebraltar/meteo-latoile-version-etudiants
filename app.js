@@ -17,7 +17,10 @@ fetch(url)
 .then(rep=>{return rep.json()})
 .then(data=>{
     console.log(data)
+    // Affiche le temps du jour
     afficheToday(data.current)
+    // Change le background du body
+    weatherBg(data.current.weather_code)
 })
 
 // Role : affiche le temps qu'il fait aujourd'hui
@@ -63,4 +66,12 @@ function weatherAnalysis(code){
 	}else{
 		return "coucou"
 	}
+}
+
+function weatherBg(code){
+// Je reconstruis le nom de la classe css
+let classeCSS = `bg-weather-${weatherAnalysis(code)}`
+// bg-weath
+// Je la donne au body
+document.querySelector("body").classList.add(classeCSS)
 }
